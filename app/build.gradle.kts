@@ -19,14 +19,14 @@ val hasReleaseSigning = keystoreProperties.getProperty("storeFile")?.let { file(
 
 android {
     namespace = "app.toddbsmith.bouncybubbles"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.toddbsmith.bouncybubbles"
+        applicationId = "com.tbse.bouncybubbles"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -44,7 +44,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -63,6 +64,11 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    testOptions {
+        // Needed by the Robolectric store-screenshot renderer (StoreScreenshotsTest).
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.maxHeapSize = "1g" }
     }
 }
 
@@ -98,4 +104,8 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
+    debugImplementation(libs.androidx.ui.test.manifest)
 }

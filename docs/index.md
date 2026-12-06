@@ -4,7 +4,7 @@ title: BouncyBubbles
 
 # BouncyBubbles
 
-Glossy gradient bubbles that float on top of every app on your phone — like Facebook Messenger chat heads, but as a fidget toy.
+Glossy gradient bubbles that float on top of every app on your phone, as a fidget toy. Includes a small air hockey game too.
 
 - Tilt the phone, the bubbles roll.
 - Flick them, they ricochet.
@@ -13,4 +13,5 @@ Glossy gradient bubbles that float on top of every app on your phone — like Fa
 ## Links
 
 - [Privacy policy](./privacy.html)
+- Contact: <elliptic1@gmail.com>
 - [Source on GitHub](https://github.com/elliptic1/BouncyBubbles)

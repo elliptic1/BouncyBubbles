@@ -2,7 +2,7 @@
 
 Outputs into the same directory:
   - icon-512.png       (512x512, Play Store hi-res icon)
-  - feature-graphic.png (1024x500, Play Store feature graphic)
+  - feature-graphic-1024x500.png (1024x500, Play Store feature graphic)
 
 Colors are drawn from the launcher icon: a navy background with three
 gradient bubbles (pink, teal, yellow).
@@ -185,8 +185,8 @@ def make_feature_graphic() -> None:
     d.text((tx, 270), sub_line1, font=sub_font, fill=(200, 210, 230))
     d.text((tx, 305), sub_line2, font=sub_font, fill=(200, 210, 230))
 
-    img.convert("RGB").save(ROOT / "feature-graphic.png", "PNG")
-    print("feature-graphic.png")
+    img.convert("RGB").save(ROOT / "feature-graphic-1024x500.png", "PNG")
+    print("feature-graphic-1024x500.png")
 
 
 if __name__ == "__main__":

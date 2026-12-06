@@ -76,7 +76,8 @@ class AirHockeyActivity : ComponentActivity() {
     private fun launch(vsAi: Boolean, floating: Boolean) {
         if (floating) {
             if (!Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "Grant 'draw over other apps' on the main screen first", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Floating mode needs 'Display over other apps' (grant it on the main screen). Starting full-screen instead.", Toast.LENGTH_LONG).show()
+                startGame(vsAi)
                 return
             }
             val intent = Intent(this, AirHockeyOverlayService::class.java).apply {

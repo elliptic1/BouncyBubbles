@@ -1,6 +1,6 @@
 # BouncyBubbles
 
-Glossy gradient bubbles that float on top of every app on your phone — like Facebook Messenger chat heads, but as a fidget toy. Tilt the phone, the bubbles roll. Flick them, they ricochet. Drag one down to the dismiss zone, it pops.
+Glossy gradient bubbles that float on top of every app on your phone as a fidget toy. Tilt the phone, the bubbles roll. Flick them, they ricochet. Drag one down to the dismiss zone, it pops.
 
 ## What it is
 

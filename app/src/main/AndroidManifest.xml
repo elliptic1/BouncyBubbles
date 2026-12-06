@@ -41,7 +41,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Overlay bubble visualization controlled by user." />
+                android:value="Keeps user-started floating toy bubbles drawn over other apps (SYSTEM_ALERT_WINDOW) until the user taps Stop; ongoing notification has a Stop action."  />
         </service>
 
         <service
@@ -50,7 +50,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Air hockey game floating over the screen, controlled by user." />
+                android:value="Keeps a user-started air hockey game drawn over other apps (SYSTEM_ALERT_WINDOW) until the user exits; ongoing notification has a Stop action."  />
         </service>
     </application>
 </manifest>
