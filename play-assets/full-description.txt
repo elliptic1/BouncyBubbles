@@ -25,9 +25,8 @@ PERMISSIONS, EXPLAINED
 • Foreground service and notifications: keep the bubbles running while you use other apps, and show a notification with a Stop action.
 
 PRIVACY
-• No internet permission, so the app can't send anything anywhere
 • No ads, no in-app purchases, no accounts
-• No analytics or tracking
+• Anonymous usage analytics help improve the app. No Advertising ID.
 • It never reads or records what's on your screen
 
 Sensor-based rolling needs a phone with an accelerometer (almost all phones have one).

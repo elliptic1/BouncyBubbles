@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import app.toddbsmith.bouncybubbles.analytics.Analytics
 import app.toddbsmith.bouncybubbles.game.AirHockeyActivity
 import app.toddbsmith.bouncybubbles.overlay.BubbleOverlayService
 import app.toddbsmith.bouncybubbles.ui.BouncyTheme
@@ -28,8 +29,12 @@ import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
 
+    private var lastOverlayGranted = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lastOverlayGranted = savedInstanceState?.getBoolean("overlayGranted")
+            ?: Settings.canDrawOverlays(this)
 
         val notifPermissionLauncher = registerForActivityResult(
             ActivityResultContracts.RequestPermission(),
@@ -48,7 +53,7 @@ class MainActivity : ComponentActivity() {
             // the service starting/stopping itself.
             LaunchedEffect(Unit) {
                 while (true) {
-                    overlayGranted = Settings.canDrawOverlays(this@MainActivity)
+                    overlayGranted = checkOverlayPermission()
                     running = BubbleOverlayService.running
                     delay(400)
                 }
@@ -89,7 +94,7 @@ class MainActivity : ComponentActivity() {
                                 "on top of whatever app you are using. Android only allows that if you " +
                                 "turn on \"Display over other apps\" for BouncyBubbles.\n\n" +
                                 "The bubbles never read, record or change what is on your screen, and " +
-                                "nothing leaves your phone. Taps that miss a bubble go to the app underneath.\n\n" +
+                                "taps that miss a bubble go to the app underneath.\n\n" +
                                 "You can stop the bubbles at any time, and turn this permission off again " +
                                 "in system settings. Without it, you can still play full-screen Air Hockey.",
                         )
@@ -106,6 +111,24 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Analytics.screenView(this, "launcher", "MainActivity")
+        checkOverlayPermission()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("overlayGranted", lastOverlayGranted)
+    }
+
+    private fun checkOverlayPermission(): Boolean {
+        val granted = Settings.canDrawOverlays(this)
+        if (granted && !lastOverlayGranted) Analytics.overlayPermissionGranted(this)
+        lastOverlayGranted = granted
+        return granted
     }
 
     private fun openOverlaySettings() {

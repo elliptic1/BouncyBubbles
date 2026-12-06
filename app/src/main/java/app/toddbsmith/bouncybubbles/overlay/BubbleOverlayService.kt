@@ -16,7 +16,9 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.Choreographer
@@ -29,6 +31,7 @@ import android.view.animation.OvershootInterpolator
 import androidx.core.app.NotificationCompat
 import app.toddbsmith.bouncybubbles.MainActivity
 import app.toddbsmith.bouncybubbles.R
+import app.toddbsmith.bouncybubbles.analytics.Analytics
 import app.toddbsmith.bouncybubbles.physics.Bubble
 import app.toddbsmith.bouncybubbles.physics.BubblePalette
 import app.toddbsmith.bouncybubbles.physics.PhysicsEngine
@@ -82,6 +85,7 @@ class BubbleOverlayService : Service(),
 
         /** Cap on simultaneous bubbles. */
         private const val MAX_BUBBLES = 25
+        private const val BUBBLE_BATCH_MS = 30_000L
 
         @Volatile
         var running: Boolean = false
@@ -203,7 +207,18 @@ class BubbleOverlayService : Service(),
         choreographer.postFrameCallback(this)
     }
 
+    private val analyticsHandler = Handler(Looper.getMainLooper())
+    private var spawnedBubbleCount = 0
+    private val flushBubbleCount = Runnable {
+        if (spawnedBubbleCount > 0) {
+            Analytics.bubblesSpawned(this, spawnedBubbleCount)
+            spawnedBubbleCount = 0
+        }
+    }
+
     private fun tearDown() {
+        analyticsHandler.removeCallbacks(flushBubbleCount)
+        flushBubbleCount.run()
         if (!attached && bubbleWindows.isEmpty() && fabView == null && dismissView == null) {
             running = false
             return
@@ -332,6 +347,9 @@ class BubbleOverlayService : Service(),
             return
         }
         bubbleWindows[bubble.id] = BubbleWindow(view, params)
+        if (spawnedBubbleCount++ == 0) {
+            analyticsHandler.postDelayed(flushBubbleCount, BUBBLE_BATCH_MS)
+        }
     }
 
     private fun removeBubbleWindow(bubble: Bubble) {

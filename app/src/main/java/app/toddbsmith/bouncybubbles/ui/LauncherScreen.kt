@@ -26,6 +26,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -150,8 +152,28 @@ fun LauncherScreen(
                 }
 
                 AirHockeyButton(onClick = onPlayAirHockey)
+                PrivacyNotice()
             }
         }
+    }
+}
+
+@Composable
+private fun PrivacyNotice() {
+    val uriHandler = LocalUriHandler.current
+    Column {
+        Text(
+            "BouncyBubbles uses Google Analytics for Firebase to improve the app. It collects " +
+                "anonymous usage data, including app interactions, app and device information, " +
+                "and an app-instance ID. No ads, personal information, or Advertising ID.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        TextButton(onClick = {
+            uriHandler.openUri("https://elliptic1.github.io/BouncyBubbles/privacy.html")
+        }) { Text("BouncyBubbles privacy policy") }
+        TextButton(onClick = {
+            uriHandler.openUri("https://policies.google.com/privacy")
+        }) { Text("Google privacy policy") }
     }
 }
 

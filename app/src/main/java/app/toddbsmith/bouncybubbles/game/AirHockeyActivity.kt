@@ -18,6 +18,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.core.content.ContextCompat
+import app.toddbsmith.bouncybubbles.analytics.Analytics
 
 /**
  * Full-screen air hockey host. Shows a quick mode picker (2-player vs AI),
@@ -40,6 +41,7 @@ class AirHockeyActivity : ComponentActivity() {
     }
 
     private fun showModePicker() {
+        gameView = null
         root.removeAllViews()
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -118,7 +120,8 @@ class AirHockeyActivity : ComponentActivity() {
             Gravity.CENTER,
         ))
 
-        view.start()
+        logScreen()
+        view.beginMatch()
     }
 
     private fun showWinDialog(p1Won: Boolean, vsAi: Boolean) {
@@ -133,7 +136,10 @@ class AirHockeyActivity : ComponentActivity() {
             .setTitle(winner)
             .setMessage("First to 7. Play again?")
             .setPositiveButton("Rematch") { _, _ -> startGame(vsAi) }
-            .setNegativeButton("Menu") { _, _ -> showModePicker() }
+            .setNegativeButton("Menu") { _, _ ->
+                showModePicker()
+                logScreen()
+            }
             .setCancelable(false)
             .show()
     }
@@ -175,8 +181,24 @@ class AirHockeyActivity : ComponentActivity() {
     }
 
     override fun onPause() { super.onPause(); gameView?.stop() }
-    override fun onResume() { super.onResume(); gameView?.start() }
-    override fun onDestroy() { super.onDestroy(); gameView?.stop() }
+    override fun onResume() {
+        super.onResume()
+        logScreen()
+        gameView?.start()
+    }
+
+    override fun onDestroy() {
+        gameView?.let {
+            it.stop()
+            it.endMatch()
+        }
+        super.onDestroy()
+    }
+
+    private fun logScreen() {
+        val screen = if (gameView == null) "air_hockey_mode" else "air_hockey_game"
+        Analytics.screenView(this, screen, "AirHockeyActivity")
+    }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 }

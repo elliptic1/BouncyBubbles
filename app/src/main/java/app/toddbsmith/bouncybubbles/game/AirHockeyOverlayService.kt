@@ -89,7 +89,7 @@ class AirHockeyOverlayService : Service() {
             windowManager.addView(game, params)
             view = game
             attached = true
-            game.start()
+            game.beginMatch()
             Toast.makeText(this, "Air hockey — tap the red ✕ (top-right) to exit", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Toast.makeText(this, "Couldn't start overlay: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -101,6 +101,7 @@ class AirHockeyOverlayService : Service() {
         attached = false
         view?.let {
             it.stop()
+            it.endMatch()
             try { windowManager.removeView(it) } catch (_: Exception) { /* already detached */ }
         }
         view = null

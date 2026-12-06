@@ -4,13 +4,15 @@ title: BouncyBubbles Privacy Policy
 
 # BouncyBubbles privacy policy
 
-**Last updated: 2026-12-05**
+**Last updated: 2026-12-06**
 
-This policy covers the BouncyBubbles Android app (package `com.tbse.bouncybubbles`), published on Google Play by TBS Enterprises. BouncyBubbles is a fidget toy: glossy bubbles that float over your other apps, plus a small air hockey game. Everything runs on your phone.
+This policy covers the BouncyBubbles Android app (package `com.tbse.bouncybubbles`), published on Google Play by TBS Enterprises. BouncyBubbles is a fidget toy: glossy bubbles that float over your other apps, plus a small air hockey game.
 
 ## What data the app collects
 
-**None.** BouncyBubbles does not collect, store, send or share any personal or device data. That includes analytics, crash reports, advertising IDs, location, contacts, photos, and anything shown on your screen. The app contains no analytics SDKs, no advertising SDKs, and no network code. It does not declare the Internet permission, so it cannot connect to the internet.
+BouncyBubbles 1.1.0 and later uses Google Analytics for Firebase to collect anonymous usage data to improve the app. This includes app interactions such as screen views, bubble counts, air hockey scores and whether overlay access was granted, basic app and device information, and a randomly generated app-instance ID. Analytics data is encrypted in transit and processed by Google for analytics. See [Google’s Privacy Policy](https://policies.google.com/privacy).
+
+BouncyBubbles has no ads or accounts. It does not collect Advertising IDs, names, contact details, screen contents or sensor readings. Analytics collection is part of using the app. BouncyBubbles does not provide a way to request deletion of analytics data.
 
 The settings you choose on the launcher screen (bubble count, size, gravity, bounciness) are held in memory only while the app is open.
 
@@ -20,11 +22,13 @@ The settings you choose on the launcher screen (bubble count, size, gravity, bou
 - **Foreground service (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`).** This keeps the bubbles running while you use other apps, and only after you tap Launch. While it runs, an ongoing notification shows a **Stop** action. You can also stop the bubbles from the floating button's menu or from the app's main screen.
 - **Notifications (`POST_NOTIFICATIONS`, Android 13 and later).** Used only for that "running" notification with its Stop action. If you decline, the bubbles still work and you can stop them from the floating button or the app.
 
+- **Internet and network state (`INTERNET`, `ACCESS_NETWORK_STATE`).** Used to send analytics events securely.
+
 The app also reads the phone's motion sensor (accelerometer) so the bubbles roll when you tilt the phone. Sensor readings are used immediately on the device and are never stored or sent anywhere. Android does not require a permission for this.
 
 ## Children
 
-BouncyBubbles is not directed at children under 13. It collects no data from anyone, of any age.
+BouncyBubbles is not directed at children under 13.
 
 ## Changes to this policy
 

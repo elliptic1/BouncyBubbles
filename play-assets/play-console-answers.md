@@ -65,7 +65,7 @@
 
 ### Target audience and content
 - Target age groups: **13–15, 16–17, 18 and over** (do not select any under-13 group, which keeps the app out of the Families program)
-- Could the store listing unintentionally appeal to children? Answer **No**. Wording is neutral, there are no cartoon characters, and it's described as a fidget toy for phone users. Possible risk: bright bubbles could look kid-friendly to a reviewer. If Play pushes back, choose "appeals to children and adults", which is fine because the app collects no data.
+- Could the store listing unintentionally appeal to children? Answer **No**. Wording is neutral, there are no cartoon characters, and it's described as a fidget toy for phone users. Possible risk: bright bubbles could look kid-friendly to a reviewer.
 - Ads shown to children: N/A (no ads)
 
 ### News app
@@ -75,11 +75,12 @@
 **No, my app is not a publicly available COVID-19 contact tracing or status app.**
 
 ### Data safety
-- Does your app collect or share any of the required user data types? **No**
-- (Shown only if you answer Yes, so skip:) encrypted in transit / deletion request
-- Explanation, if asked: the app has no INTERNET permission and no SDKs. It reads the accelerometer on the device to roll the bubbles and never stores or sends the readings. Settings stay in memory only.
-- Account creation: **My app does not allow users to create an account**
-- Data deletion URL: not needed (no data collected)
+For version 1.1.0 (versionCode 4), BouncyBubbles uses Google Analytics for Firebase.
+
+- Data collected: **Yes**. App activity → App interactions and Device or other IDs → Device or other IDs (Firebase app-instance ID). Both are collected, not shared, processed non-ephemerally, and required for Analytics.
+- Encrypted in transit: **Yes**.
+- Deletion requests: **No**. The app does not allow account creation.
+- Advertising ID: **No**. The release removes the AD_ID permission.
 
 ### Government app
 **No**

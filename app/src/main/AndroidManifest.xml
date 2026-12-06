@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Google Analytics for Firebase: network access to upload anonymous usage events. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- No Advertising ID: strip the AD_ID permission the Analytics SDK would merge in. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 
     <application
         android:allowBackup="true"
@@ -15,6 +20,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.BouncyBubbles"
         tools:targetApi="31">
+
+        <!-- Privacy-minimizing Analytics defaults: no Ad ID, no ad personalization.
+             Screen views are logged manually (Analytics.screenView) to avoid duplicates. -->
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
+        <meta-data android:name="google_analytics_automatic_screen_reporting_enabled" android:value="false" />
 
         <activity
             android:name=".MainActivity"

@@ -14,6 +14,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sign
+import app.toddbsmith.bouncybubbles.analytics.Analytics
 
 /**
  * Self-contained 2-player / vs-AI air hockey on a portrait table.
@@ -59,6 +60,7 @@ class AirHockeyView(
     private var score1 = 0; private var score2 = 0
     private var lastFrameNanos = 0L
     private var running = false
+    private var matchActive = false
     private var goalFlashSec = 0f           // brief freeze + flash after a goal
     private var stuckSec = 0f               // how long the puck has lingered in one area
     private var anchorX = 0f; private var anchorY = 0f  // reference point for stuck detection
@@ -130,6 +132,18 @@ class AirHockeyView(
         puckVy = if (servingToP1) dp(300f) else -dp(300f)
         // Reset stuck-detection anchor to the new puck position.
         anchorX = puckX; anchorY = puckY; stuckSec = 0f
+    }
+
+    fun beginMatch() {
+        matchActive = true
+        Analytics.airHockeyStart(context, vsAi, floating = onExit != null)
+        start()
+    }
+
+    fun endMatch(result: String = "quit") {
+        if (!matchActive) return
+        matchActive = false
+        Analytics.airHockeyEnd(context, vsAi, score1, score2, result)
     }
 
     fun start() { if (!running) { running = true; lastFrameNanos = 0L; Choreographer.getInstance().postFrameCallback(this) } }
@@ -274,7 +288,9 @@ class AirHockeyView(
         goalFlashSec = 0.7f
         if (score1 >= winScore || score2 >= winScore) {
             running = false
-            onWin(score1 >= winScore)
+            val playerOneWon = score1 >= winScore
+            endMatch(if (playerOneWon) "win" else "loss")
+            onWin(playerOneWon)
             return
         }
         // Loser of the point serves.
