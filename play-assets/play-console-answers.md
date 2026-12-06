@@ -77,8 +77,8 @@
 ### Data safety
 For version 1.1.0 (versionCode 4), BouncyBubbles uses Google Analytics for Firebase.
 
-- Data collected: **Yes**. App activity → App interactions and Device or other IDs → Device or other IDs (Firebase app-instance ID). Both are collected, not shared, processed non-ephemerally, and required for Analytics.
-- Encrypted in transit: **Yes**.
+- Data collected: **Yes**. App activity → App interactions, Device or other IDs → Device or other IDs (Firebase app-instance ID), and Location → Approximate location (derived by Google Analytics from masked IP addresses). These are collected, not shared, processed non-ephemerally, and required for Analytics.
+- Encrypted in transit: **Yes**. See [Google Analytics SDK data disclosure](https://support.google.com/analytics/answer/11582702).
 - Deletion requests: **No**. The app does not allow account creation.
 - Advertising ID: **No**. The release removes the AD_ID permission.
 

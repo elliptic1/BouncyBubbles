@@ -10,7 +10,7 @@ This policy covers the BouncyBubbles Android app (package `com.tbse.bouncybubble
 
 ## What data the app collects
 
-BouncyBubbles 1.1.0 and later uses Google Analytics for Firebase to collect anonymous usage data to improve the app. This includes app interactions such as screen views, bubble counts, air hockey scores and whether overlay access was granted, basic app and device information, and a randomly generated app-instance ID. Analytics data is encrypted in transit and processed by Google for analytics. See [Google’s Privacy Policy](https://policies.google.com/privacy).
+BouncyBubbles 1.1.0 and later uses Google Analytics for Firebase to collect anonymous usage data to improve the app. This includes app interactions such as screen views, bubble counts, air hockey scores and whether overlay access was granted, basic app and device information, and a randomly generated app-instance ID. Google Analytics derives approximate location from masked IP addresses. Analytics data is encrypted in transit and processed by Google for analytics. See [Google’s Privacy Policy](https://policies.google.com/privacy).
 
 BouncyBubbles has no ads or accounts. It does not collect Advertising IDs, names, contact details, screen contents or sensor readings. Analytics collection is part of using the app. BouncyBubbles does not provide a way to request deletion of analytics data.
 
