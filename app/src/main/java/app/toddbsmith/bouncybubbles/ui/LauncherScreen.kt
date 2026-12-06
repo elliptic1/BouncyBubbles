@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -23,6 +26,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -59,6 +64,21 @@ enum class BubbleSize(
     Large("Large", 56f, 80f),
 }
 
+/** The app's dark, playful Material 3 palette (shared by the launcher and its dialogs). */
+val BouncyColorScheme = darkColorScheme(
+    primary = Color(0xFFFF6B9D),
+    onPrimary = Color.White,
+    secondary = Color(0xFF4ECDC4),
+    background = Color(0xFF12131F),
+    surface = Color(0xFF1A1B2E),
+    onSurface = Color(0xFFE8E8F0),
+)
+
+@Composable
+fun BouncyTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = BouncyColorScheme, content = content)
+}
+
 @Composable
 fun LauncherScreen(
     overlayGranted: Boolean,
@@ -66,21 +86,17 @@ fun LauncherScreen(
     onRequestOverlay: () -> Unit,
     onStart: (LauncherSettings) -> Unit,
     onStop: () -> Unit,
+    onPlayAirHockey: () -> Unit = {},
 ) {
     // Dark, playful theme. Material 3 dark palette as a baseline.
-    val scheme = darkColorScheme(
-        primary = Color(0xFFFF6B9D),
-        onPrimary = Color.White,
-        secondary = Color(0xFF4ECDC4),
-        background = Color(0xFF12131F),
-        surface = Color(0xFF1A1B2E),
-        onSurface = Color(0xFFE8E8F0),
-    )
+    val scheme = BouncyColorScheme
     MaterialTheme(colorScheme = scheme) {
         Surface(modifier = Modifier.fillMaxSize(), color = scheme.background) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .safeDrawingPadding()          // targetSdk 35+ is edge-to-edge
+                    .verticalScroll(rememberScrollState())
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -125,8 +141,39 @@ fun LauncherScreen(
                     },
                     onStop = onStop,
                 )
+
+                if (running) {
+                    Text(
+                        "Bubbles are running over your other apps. To stop them: tap Stop Bubbles here, " +
+                            "or tap the floating button and choose Stop, or use Stop in the notification.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                    )
+                }
+
+                AirHockeyButton(onClick = onPlayAirHockey)
+                PrivacyNotice()
             }
         }
+    }
+}
+
+@Composable
+private fun PrivacyNotice() {
+    val uriHandler = LocalUriHandler.current
+    Column {
+        Text(
+            "BouncyBubbles uses Google Analytics for Firebase to improve the app. It collects " +
+                "anonymous usage data, including app interactions, app and device information, " +
+                "and an app-instance ID. No ads, personal information, or Advertising ID.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        TextButton(onClick = {
+            uriHandler.openUri("https://elliptic1.github.io/BouncyBubbles/privacy.html")
+        }) { Text("BouncyBubbles privacy policy") }
+        TextButton(onClick = {
+            uriHandler.openUri("https://policies.google.com/privacy")
+        }) { Text("Google privacy policy") }
     }
 }
 
@@ -192,7 +239,10 @@ private fun PermissionStatusCard(
             }
             if (!granted) {
                 Text(
-                    "BouncyBubbles needs permission to draw over other apps so the bubbles can float on top of everything.",
+                    "To float bubbles on top of your other apps, Android needs you to turn on " +
+                        "\"Display over other apps\" for BouncyBubbles. The bubbles don't read or " +
+                        "record your screen. Until you allow it, Launch Bubbles stays off, but " +
+                        "full-screen Air Hockey below works without it.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                 )
@@ -272,6 +322,25 @@ private fun LabeledSlider(
             onValueChange = onValueChange,
             valueRange = valueRange,
             steps = steps,
+        )
+    }
+}
+
+@Composable
+private fun AirHockeyButton(onClick: () -> Unit) {
+    Button(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(64.dp),
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.secondary,
+        ),
+    ) {
+        Text(
+            "🏒  Play Air Hockey",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
         )
     }
 }

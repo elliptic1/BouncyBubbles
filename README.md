@@ -1,6 +1,6 @@
 # BouncyBubbles
 
-Glossy gradient bubbles that float on top of every app on your phone — like Facebook Messenger chat heads, but as a fidget toy. Tilt the phone, the bubbles roll. Flick them, they ricochet. Drag one down to the dismiss zone, it pops.
+Glossy gradient bubbles that float on top of every app on your phone as a fidget toy. Tilt the phone, the bubbles roll. Flick them, they ricochet. Drag one down to the dismiss zone, it pops.
 
 ## What it is
 
@@ -12,7 +12,9 @@ BouncyBubbles is a tiny native Android app that draws a system-wide overlay full
 - **Notifications** — when the bubbles are running you get a small "Bouncy Bubbles is running" notification with a one-tap stop. Required on Android 13 and later.
 - **Background service** — the bubbles keep running while you use other apps, so the app runs a foreground service while they're active.
 
-No internet, no analytics, no accounts, no data leaves the phone.
+BouncyBubbles uses Google Analytics for Firebase for anonymous usage analytics. It has no ads or accounts. See the [privacy policy](https://elliptic1.github.io/BouncyBubbles/privacy.html).
+
+To build, place the Firebase Android configuration for `com.tbse.bouncybubbles` in `app/google-services.json`. This file is ignored by Git.
 
 ## How to use it
 

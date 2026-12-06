@@ -16,18 +16,22 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.Choreographer
 import android.view.Gravity
 import android.view.Surface
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import androidx.core.app.NotificationCompat
 import app.toddbsmith.bouncybubbles.MainActivity
 import app.toddbsmith.bouncybubbles.R
+import app.toddbsmith.bouncybubbles.analytics.Analytics
 import app.toddbsmith.bouncybubbles.physics.Bubble
 import app.toddbsmith.bouncybubbles.physics.BubblePalette
 import app.toddbsmith.bouncybubbles.physics.PhysicsEngine
@@ -81,6 +85,7 @@ class BubbleOverlayService : Service(),
 
         /** Cap on simultaneous bubbles. */
         private const val MAX_BUBBLES = 25
+        private const val BUBBLE_BATCH_MS = 30_000L
 
         @Volatile
         var running: Boolean = false
@@ -202,7 +207,18 @@ class BubbleOverlayService : Service(),
         choreographer.postFrameCallback(this)
     }
 
+    private val analyticsHandler = Handler(Looper.getMainLooper())
+    private var spawnedBubbleCount = 0
+    private val flushBubbleCount = Runnable {
+        if (spawnedBubbleCount > 0) {
+            Analytics.bubblesSpawned(this, spawnedBubbleCount)
+            spawnedBubbleCount = 0
+        }
+    }
+
     private fun tearDown() {
+        analyticsHandler.removeCallbacks(flushBubbleCount)
+        flushBubbleCount.run()
         if (!attached && bubbleWindows.isEmpty() && fabView == null && dismissView == null) {
             running = false
             return
@@ -241,10 +257,18 @@ class BubbleOverlayService : Service(),
     // ----- Screen metrics -----
 
     private fun refreshScreenMetrics() {
+        var insetL = 0; var insetT = 0; var insetR = 0; var insetB = 0
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val bounds: Rect = windowManager.currentWindowMetrics.bounds
+            val metrics = windowManager.currentWindowMetrics
+            val bounds: Rect = metrics.bounds
             screenW = bounds.width()
             screenH = bounds.height()
+            // Keep bubbles out of the status bar + navigation bar (and display cutout)
+            // so they never settle where the system swallows the touch.
+            val ins = metrics.windowInsets.getInsets(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+            )
+            insetL = ins.left; insetT = ins.top; insetR = ins.right; insetB = ins.bottom
         } else {
             @Suppress("DEPRECATION")
             val display = windowManager.defaultDisplay
@@ -256,6 +280,10 @@ class BubbleOverlayService : Service(),
         }
         engine.width = screenW.toFloat()
         engine.height = screenH.toFloat()
+        engine.insetLeft = insetL.toFloat()
+        engine.insetTop = insetT.toFloat()
+        engine.insetRight = insetR.toFloat()
+        engine.insetBottom = insetB.toFloat()
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
@@ -319,6 +347,9 @@ class BubbleOverlayService : Service(),
             return
         }
         bubbleWindows[bubble.id] = BubbleWindow(view, params)
+        if (spawnedBubbleCount++ == 0) {
+            analyticsHandler.postDelayed(flushBubbleCount, BUBBLE_BATCH_MS)
+        }
     }
 
     private fun removeBubbleWindow(bubble: Bubble) {

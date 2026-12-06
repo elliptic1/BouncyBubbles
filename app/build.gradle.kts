@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.play.publisher)
+    alias(libs.plugins.google.services)
 }
 
 // Load release signing config from keystore.properties (gitignored) if present.
@@ -18,14 +20,14 @@ val hasReleaseSigning = keystoreProperties.getProperty("storeFile")?.let { file(
 
 android {
     namespace = "app.toddbsmith.bouncybubbles"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.toddbsmith.bouncybubbles"
+        applicationId = "com.tbse.bouncybubbles"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 4
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -43,7 +45,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -63,6 +66,31 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        // Needed by the Robolectric store-screenshot renderer (StoreScreenshotsTest).
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.maxHeapSize = "1g" }
+    }
+}
+
+play {
+    // CI sets PLAY_SERVICE_ACCOUNT_JSON via secret; local builds may drop a
+    // play-account.json next to this file (gitignored).
+    val envPath = System.getenv("PLAY_SERVICE_ACCOUNT_JSON")
+    serviceAccountCredentials.set(
+        if (envPath != null) file(envPath) else file("play-account.json")
+    )
+    // Track is overridable via -PplayTrack=production (default: internal).
+    val playTrack = project.findProperty("playTrack")?.toString() ?: "internal"
+    track.set(playTrack)
+    defaultToAppBundles.set(true)
+    // The plugin defaults to failing if the service account JSON is absent,
+    // which would break local debug builds. Skip the credential check when
+    // the file isn't there.
+    val credsExist = (envPath != null && file(envPath).exists()) || file("play-account.json").exists()
+    if (!credsExist) {
+        enabled.set(false)
+    }
 }
 
 dependencies {
@@ -76,5 +104,13 @@ dependencies {
     implementation(libs.androidx.material3)
     debugImplementation(libs.androidx.ui.tooling)
 
+    // Google Analytics for Firebase (anonymous usage events; Ad ID disabled in the manifest).
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
+    debugImplementation(libs.androidx.ui.test.manifest)
 }
