@@ -1,0 +1,1 @@
+Added privacy-minded usage analytics to help us improve bubbles and air hockey. No Advertising ID and no ad personalization.

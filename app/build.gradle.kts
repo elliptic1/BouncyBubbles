@@ -107,6 +107,8 @@ dependencies {
     // Google Analytics for Firebase (anonymous usage events; Ad ID disabled in the manifest).
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
+    // Firebase pulls in an old Fragment that fails lintVital (ActivityResult APIs need 1.3.0+).
+    implementation(libs.androidx.fragment)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
